@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un Cadeau Pour Toi 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:'Inter',sans-serif;color:#3d2c3e;text-align:center;overflow-x:hidden;
+    background:linear-gradient(135deg,#fdf2f8 0%,#fce7f3 35%,#ede9fe 100%);
+  }
+  .card{max-width:520px;width:90%;padding:2.5rem 1.5rem}
+  h1{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:600;margin-bottom:.5rem}
+  .sub{font-weight:300;color:#7a5c7d;margin-bottom:2.5rem}
+  /* Boîte cadeau */
+  #box{font-size:7rem;cursor:pointer;display:inline-block;border:none;background:none;
+    animation:float 2.5s ease-in-out infinite;transition:transform .2s}
+  #box:hover{transform:scale(1.12)}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .hint{margin-top:1rem;font-size:.85rem;color:#a78bab;letter-spacing:.05em}
+  /* Révélation */
+  #reveal{display:none;animation:pop .6s ease forwards}
+  @keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+  .gift-emoji{font-size:5.5rem;margin:.5rem 0 1rem}
+  .gift-name{font-family:'Cormorant Garamond',serif;font-size:1.7rem;font-weight:700;color:#9d4e8a}
+  .msg{background:#fff;border-radius:18px;padding:1.6rem 1.4rem;margin:1.4rem 0;
+    box-shadow:0 10px 30px rgba(157,78,138,.15);font-size:1.05rem;line-height:1.7;font-weight:400}
+  .msg::before{content:"💌";display:block;font-size:1.4rem;margin-bottom:.6rem}
+  button.action{font-family:'Inter',sans-serif;border:none;cursor:pointer;border-radius:999px;
+    padding:.75rem 1.6rem;font-size:.9rem;font-weight:500;margin:.3rem;transition:transform .15s,box-shadow .15s}
+  button.action:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(157,78,138,.3)}
+  .primary{background:linear-gradient(135deg,#c0569d,#8b5cf6);color:#fff}
+  .ghost{background:#fff;color:#9d4e8a;border:1px solid #ecc9e3!important}
+  /* Confettis */
+  .confetti{position:fixed;top:-3vh;font-size:1.3rem;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.6}}
+  footer{margin-top:2rem;font-size:.75rem;color:#bda0c0}
+</style>
+</head>
+<body>
+<main class="card">
+  <div id="closed">
+    <h1>Un cadeau pour toi ✨</h1>
+    <p class="sub">Parce que tu mérites un petit rayon de soleil aujourd'hui.</p>
+    <button id="box" aria-label="Ouvrir le cadeau">🎁</button>
+    <p class="hint">Touche la boîte pour l'ouvrir…</p>
+  </div>
+
+  <div id="reveal">
+    <div class="gift-emoji" id="gEmoji"></div>
+    <div class="gift-name" id="gName"></div>
+    <div class="msg" id="gMsg"></div>
+    <button class="action primary" onclick="openGift()">🎁 Un autre cadeau</button>
+    <button class="action ghost" onclick="copyMsg()" id="copyBtn">📋 Copier le message</button>
+  </div>
+  <footer>Fait avec 💜 — partage la bonne énergie</footer>
+</main>
+
+<script>
+const gifts=[
+  ["💐","Un bouquet de pivoines"],
+  ["🌹","Une rose éternelle"],
+  ["🕯️","Une bougie parfumée à la vanille"],
+  ["💎","Un bijou qui brille comme toi"],
+  ["🧖‍♀️","Une journée spa rien que pour toi"],
+  ["🍫","Des chocolats fins"],
+  ["☕","Un latte douillet et un bon livre"],
+  ["🦋","Un papillon porte-bonheur"],
+  ["🌅","Un lever de soleil rien que pour toi"],
+  ["🎶","Une playlist de douceur"],
+  ["🌸","Une pluie de fleurs de cerisier"],
+  ["⭐","Une étoile à ton nom"]
+];
+const msgs=[
+  "Tu es plus forte que tu ne le crois, plus brillante que tu ne le penses, et plus aimée que tu ne l'imagines.",
+  "N'oublie jamais : ta douceur est une force, et ton sourire change le monde autour de toi.",
+  "Chaque jour, tu accomplis des choses extraordinaires sans même t'en rendre compte. Sois fière de toi.",
+  "Les tempêtes passent, mais toi, tu restes debout. C'est ça, la vraie élégance.",
+  "Crois en tes rêves : ils connaissent déjà le chemin. Toi, tu as juste à avancer.",
+  "Tu n'as pas besoin d'être parfaite pour être magnifique. Tu l'es déjà, exactement comme tu es.",
+  "Aujourd'hui est une page blanche, et personne d'autre que toi ne tient le stylo.",
+  "Ta lumière intérieure est ton plus beau bijou. Ne laisse personne la tamiser.",
+  "Respire. Souris. Avance. Le meilleur est devant toi, et il t'attend avec impatience.",
+  "Tu sèmes de la bonté partout où tu passes. Le monde a de la chance de t'avoir.",
+  "Sois patiente avec toi-même : même les plus belles fleurs prennent le temps d'éclore.",
+  "Ton courage silencieux de chaque jour est une véritable œuvre d'art."
+];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function openGift(){
+  const [e,n]=pick(gifts);
+  document.getElementById('gEmoji').textContent=e;
+  document.getElementById('gName').textContent=n;
+  document.getElementById('gMsg').textContent=pick(msgs);
+  document.getElementById('closed').style.display='none';
+  const r=document.getElementById('reveal');
+  r.style.display='none';void r.offsetWidth;r.style.display='block';
+  confetti();
+}
+function confetti(){
+  const icons=['🌸','✨','💖','🎀','💜','⭐'];
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');
+    s.className='confetti';s.textContent=pick(icons);
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=2.5+Math.random()*2.5+'s';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),5500);
+  }
+}
+function copyMsg(){
+  const t=document.getElementById('gName').textContent+' — '+document.getElementById('gMsg').textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.getElementById('copyBtn');
+    b.textContent='✅ Copié !';setTimeout(()=>b.textContent='📋 Copier le message',2000);
+  });
+}
+document.getElementById('box').addEventListener('click',openGift);
+</script>
+</body>
+</html>
